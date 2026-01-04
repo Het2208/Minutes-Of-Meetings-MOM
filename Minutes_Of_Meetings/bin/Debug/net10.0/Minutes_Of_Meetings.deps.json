@@ -1,0 +1,23 @@
+{
+  "runtimeTarget": {
+    "name": ".NETCoreApp,Version=v10.0",
+    "signature": ""
+  },
+  "compilationOptions": {},
+  "targets": {
+    ".NETCoreApp,Version=v10.0": {
+      "Minutes_Of_Meetings/1.0.0": {
+        "runtime": {
+          "Minutes_Of_Meetings.dll": {}
+        }
+      }
+    }
+  },
+  "libraries": {
+    "Minutes_Of_Meetings/1.0.0": {
+      "type": "project",
+      "serviceable": false,
+      "sha512": ""
+    }
+  }
+}
