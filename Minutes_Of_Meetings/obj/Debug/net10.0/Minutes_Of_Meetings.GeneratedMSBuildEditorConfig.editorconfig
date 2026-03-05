@@ -38,6 +38,10 @@ build_metadata.AdditionalFiles.CssScope =
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcSG9tZVxQcml2YWN5LmNzaHRtbA==
 build_metadata.AdditionalFiles.CssScope = 
 
+[E:/Project/MinuteOfMeetings\{.Net\,MySQL\}/Minutes_Of_Meetings/Views/Login/Login.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTG9naW5cTG9naW4uY3NodG1s
+build_metadata.AdditionalFiles.CssScope = 
+
 [E:/Project/MinuteOfMeetings\{.Net\,MySQL\}/Minutes_Of_Meetings/Views/MeetingMember/MeetingMemberAddEdit.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVldGluZ01lbWJlclxNZWV0aW5nTWVtYmVyQWRkRWRpdC5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
@@ -68,6 +72,10 @@ build_metadata.AdditionalFiles.CssScope =
 
 [E:/Project/MinuteOfMeetings\{.Net\,MySQL\}/Minutes_Of_Meetings/Views/Meeting/MeetingList.cshtml]
 build_metadata.AdditionalFiles.TargetPath = Vmlld3NcTWVldGluZ1xNZWV0aW5nTGlzdC5jc2h0bWw=
+build_metadata.AdditionalFiles.CssScope = 
+
+[E:/Project/MinuteOfMeetings\{.Net\,MySQL\}/Minutes_Of_Meetings/Views/Registration/Registration.cshtml]
+build_metadata.AdditionalFiles.TargetPath = Vmlld3NcUmVnaXN0cmF0aW9uXFJlZ2lzdHJhdGlvbi5jc2h0bWw=
 build_metadata.AdditionalFiles.CssScope = 
 
 [E:/Project/MinuteOfMeetings\{.Net\,MySQL\}/Minutes_Of_Meetings/Views/Shared/Error.cshtml]

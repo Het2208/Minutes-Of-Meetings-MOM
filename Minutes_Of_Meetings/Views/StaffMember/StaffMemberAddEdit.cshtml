@@ -1,1 +1,87 @@
-﻿
+﻿@model Minutes_Of_Meetings.Models.MeetingStaff
+
+<div class="pagetitle">
+    <h1>@(Model.StaffID == 0 ? "Add Staff Member" : "Edit Staff Member")</h1>
+
+    <nav>
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+            <li class="breadcrumb-item"><a asp-controller="StaffMember" asp-action="StaffMemberList">Staff List</a></li>
+            <li class="breadcrumb-item active">Save</li>
+        </ol>
+    </nav>
+</div>
+
+<section class="section">
+    <div class="row justify-content-center">
+        <div class="col-lg-10">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h5 class="card-title">Personal & Professional Details</h5>
+
+                    <form asp-controller="StaffMember" asp-action="StaffMemberAddEdit" method="post" class="row g-3" enctype="multipart/form-data">
+
+                        <input type="hidden" asp-for="StaffID" />
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Staff Name</label>
+                            <input asp-for="StaffName" class="form-control" placeholder="Enter Staff Name">
+                            <span asp-validation-for="StaffName" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Department Name</label>
+                            <select asp-for="DepartmentID" class="form-select" asp-items="ViewBag.DepartmentList">
+                                <option value="">Select Department...</option>
+                            </select>
+                            <span asp-validation-for="DepartmentID" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Email Address</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                                <input asp-for="EmailAddress" class="form-control" placeholder="Enter Email ID">
+                            </div>
+                            <span asp-validation-for="EmailAddress" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-md-6">
+                            <label class="form-label fw-bold">Mobile Number</label>
+                            <div class="input-group">
+                                <span class="input-group-text"><i class="bi bi-phone"></i></span>
+                                <input asp-for="MobileNo" class="form-control" placeholder="10-digit number">
+                            </div>
+                            <span asp-validation-for="MobileNo" class="text-danger"></span>
+                        </div>
+
+                        <div class="col-12">
+                            <label class="form-label fw-bold">Remarks</label>
+                            <textarea asp-for="Remarks" class="form-control" rows="3" placeholder="Additional info..."></textarea>
+                        </div>
+
+                        <div class="col-md-6">
+                             <input type="file" asp-for="StaffImage" class="form-control" />
+                        </div>
+
+                        <div class="text-center mt-4 pt-3">
+                            <button type="submit" class="btn btn-primary px-5 rounded-pill">
+                                <i class="bi bi-check-circle me-1"></i> Save Staff Member
+                            </button>
+                            <a asp-controller="StaffMember" asp-action="StaffMemberList" class="btn btn-secondary px-5 rounded-pill">
+                                Cancel
+                            </a>
+                        </div>
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

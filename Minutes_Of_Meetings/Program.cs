@@ -9,6 +9,9 @@ namespace Minutes_Of_Meetings
             // Add services to the container.
             builder.Services.AddControllersWithViews();
 
+            //builder.Services.AddScoped<Minutes_Of_Meetings.Data.DBHelper>();
+
+
             var app = builder.Build();
 
             // Configure the HTTP request pipeline.
@@ -27,7 +30,7 @@ namespace Minutes_Of_Meetings
             app.MapStaticAssets();
             app.MapControllerRoute(
                 name: "default",
-                pattern: "{controller=Home}/{action=Index}/{id?}")
+                pattern: "{controller=Department}/{action=DepartmentList}/{id?}")
                 .WithStaticAssets();
 
             app.Run();

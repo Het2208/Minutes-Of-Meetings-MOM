@@ -1,55 +1,130 @@
-﻿<div class="pagetitle">
-    <h1>Meeting Type List</h1>
-    <nav>
-        <ol class="breadcrumb">
-            <li class="breadcrumb-item"><a href="index.html">Home</a></li>
-            <li class="breadcrumb-item">Tables</li>
-            <li class="breadcrumb-item active">Data</li>
-        </ol>
-    </nav>
-</div><!-- End Page Title -->
+﻿@{
+    ViewData["Title"] = "Meeting Venue List";
+}
+@model List<Minutes_Of_Meetings.Models.MeetingVenue>
+
+<div class="pagetitle d-flex justify-content-between align-items-center">
+    <div>
+        <h1>Meeting Venue List</h1>
+        <nav>
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">Home</a></li>
+                <li class="breadcrumb-item active">Venues</li>
+            </ol>
+        </nav>
+    </div>
+    <a asp-controller="MeetingVenue" asp-action="MeetingVenueAddEdit" class="btn btn-primary rounded-pill px-4">
+        <i class="bi bi-plus-lg me-1"></i> Add Venue
+    </a>
+</div>
 
 <section class="section">
     <div class="row">
         <div class="col-lg-12">
-
             <div class="card">
                 <div class="card-body">
-                    <h5 class="card-title">Meeting Venue List</h5>
+                    <div class="d-flex justify-content-between align-items-center pt-3 mb-3">
+                        <div class="d-flex align-items-center gap-3">
+                            <h5 class="card-title mb-0">Venues</h5>
+                            <div class="d-flex align-items-center gap-2">
+                                <label class="small text-muted mb-0">Show</label>
+                                <select id="entriesPerPage" class="form-select form-select-sm" style="width: auto;">
+                                    <option value="5">5</option>
+                                    <option value="10" selected>10</option>
+                                    <option value="15">15</option>
+                                </select>
+                            </div>
+                        </div>
 
-                    <!-- Table with stripped rows -->
-                    <table class="table datatable">
-                        <thead>
-                            <tr>
-                                <th>Meeting venue ID</th>
-                                <th>Meeting venue Name</th>
-                                <th>Created</th>
-                                <th>Modified</th>
-                                <th>Action</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                                <tr>
-                                    <td>1</td>
-                                    <td>A-301</td>
-                                    <td>2026/12/01</td>    
-                                    <td>2026/12/01</td>
-                                    <td>
-                                        <button type="button" class="btn btn-outline-primary btn-sm">
-                                            <i class="bi bi-pencil"></i>
+                        <div class="card-body pb-0">
+                            <form asp-action="MeetingVenueList" method="post" class="mb-3">
+                                <div class="row g-2 align-items-center justify-content-end">
+                                    <div class="col-md-4">
+                                        <input type="text"
+                                               name="SearchText"
+                                               value="@ViewBag.SearchText"
+                                               class="form-control"
+                                               placeholder="Search Venue Name..." />
+                                    </div>
+
+                                    <div class="col-auto d-flex gap-2">
+                                        <button type="submit" class="btn btn-primary">
+                                            <i class="bi bi-search"></i> Search
                                         </button>
-                                        <button type="button" class="btn btn-danger btn-sm">
-                                            <i class="bi bi-trash"></i>
-                                        </button>
-                                    </td>
+
+                                        <a asp-action="MeetingVenueList"
+                                           class="btn btn-secondary">
+                                            Reset
+                                        </a>
+                                    </div>
+                                </div>
+                            </form>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive-custom">
+                        <table class="table table-hover table-sticky-actions align-middle">
+                            <thead class="table-light">
+                                <tr class="text-center">
+                                    <th>ID</th>
+                                    <th>Venue Name</th>
+                                    <th>Created</th>
+                                    <th>Modified</th>
+                                    <th>Action</th>
                                 </tr>
-                        </tbody>
-                    </table>
-                    <!-- End Table with stripped rows -->
+                            </thead>
+
+                            <tbody>
+                                @foreach (var item in Model)
+                                {
+                                    <tr class="text-center">
+                                        <td>@item.MeetingVenueID</td>
+                                        <td>@item.MeetingVenueName</td>
+                                        <td>@item.Created</td>
+                                        <td>@item.Modified</td>
+                                        <td>
+                                            <div class="d-flex justify-content-center gap-2">
+                                                <a asp-controller="MeetingVenue"
+                                                   asp-action="MeetingVenueAddEdit"
+                                                   asp-route-id="@item.MeetingVenueID"
+                                                   class="btn btn-outline-primary btn-sm">
+                                                    <i class="bi bi-pencil"></i>
+                                                </a>
+
+                                                <form method="post" asp-controller="MeetingVenue" asp-action="DeleteMeetingVenue" onsubmit="return confirmDelete(@item.MeetingVenueID, '@item.MeetingVenueName')">
+                                                    <input type="hidden" name="MeetingVenueID" value="@item.MeetingVenueID" />
+                                                    <button type="submit" class="btn btn-outline-danger btn-sm">
+                                                        <i class="bi bi-trash3"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+
+                        </table>
+                    </div>
+
+                    <div class="d-flex justify-content-between align-items-center mt-3">
+                        <div id="paginationInfo" class="pagination-info"></div>
+                        <nav>
+                            <ul class="pagination pagination-sm mb-0" id="paginationControls"></ul>
+                        </nav>
+                    </div>
 
                 </div>
             </div>
-
         </div>
     </div>
 </section>
+
+<script>
+    function confirmDelete(id, name) {
+        return confirm(
+            "Are you sure you want to delete this venue?\n\n" +
+            "ID: " + id + "\n" +
+            "Name: " + name
+        );
+    }
+</script>

@@ -1,16 +1,302 @@
 ﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
+using Microsoft.Data.SqlClient;
+using Minutes_Of_Meetings.Models;
+using System.Data;
 
 namespace Minutes_Of_Meetings.Controllers
 {
     public class MeetingController : Controller
     {
+        private readonly IConfiguration _configuration;
+
+        public MeetingController(IConfiguration configuration)
+        {
+            _configuration = configuration;
+        }
+
+        #region MeetingList
+        [HttpGet]
         public IActionResult MeetingList()
         {
-            return View();
+            List<Meetings> list = GetMeetings(null);
+            return View(list);
         }
-        public IActionResult MeetingAddEdit()
+
+        [HttpPost]
+        public IActionResult MeetingList(IFormCollection form)
         {
-            return View();
+            string searchText = form["SearchText"].ToString();
+
+            if (string.IsNullOrWhiteSpace(searchText))
+                searchText = null;
+
+            ViewBag.SearchText = searchText;
+
+            List<Meetings> list = GetMeetings(searchText);
+
+            return View(list);
         }
+        #endregion
+
+        #region GetMeetings
+        private List<Meetings> GetMeetings(string searchText)
+        {
+            List<Meetings> list = new List<Meetings>();
+
+            using SqlConnection con = new SqlConnection(_configuration.GetConnectionString("cs"));
+
+            using SqlCommand cmd = new SqlCommand("SP_MOM_Meetings_SelectAll", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            cmd.Parameters.AddWithValue("@SearchText",
+                string.IsNullOrEmpty(searchText) ? DBNull.Value : searchText);
+
+            con.Open();
+
+            using SqlDataReader reader = cmd.ExecuteReader();
+
+            while (reader.Read())
+            {
+                Meetings model = new Meetings();
+
+                model.MeetingID = Convert.ToInt32(reader["MeetingID"]);
+                model.MeetingDate = Convert.ToDateTime(reader["MeetingDate"]);
+                model.MeetingVenueName = reader["MeetingVenueName"].ToString();
+                model.MeetingTypeName = reader["MeetingTypeName"].ToString();
+                model.DepartmentName = reader["DepartmentName"].ToString();
+                model.MeetingDescription = reader["MeetingDescription"].ToString();
+                model.DocumentPath = reader["DocumentPath"].ToString();
+                model.Created = Convert.ToDateTime(reader["Created"]);
+                model.Modified = Convert.ToDateTime(reader["Modified"]);
+                model.isCancelled = Convert.ToBoolean(reader["IsCancelled"]);
+
+                if (reader["CancellationDateTime"] != DBNull.Value)
+                    model.CancellationDateTime = Convert.ToDateTime(reader["CancellationDateTime"]);
+
+                model.CancellationReason = reader["CancellationReason"].ToString();
+
+                list.Add(model);
+            }
+
+            return list;
+        }
+        #endregion
+
+        #region MeetingAddEdit
+        [HttpGet]
+        public IActionResult MeetingAddEdit(int? id)
+        {
+            Meetings model = new Meetings();
+
+            ViewBag.VenueList = VenueDropDown();
+            ViewBag.TypeList = TypeDropDown();
+            ViewBag.DepartmentList = DepartmentDropDown();
+
+            if (id.HasValue && id > 0)
+            {
+                using SqlConnection con = new SqlConnection(_configuration.GetConnectionString("cs"));
+
+                using SqlCommand cmd = new SqlCommand("SP_MOM_Meetings_SelectByID", con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@MeetingID", id);
+
+                con.Open();
+
+                using SqlDataReader reader = cmd.ExecuteReader();
+
+                if (reader.Read())
+                {
+                    model.MeetingID = Convert.ToInt32(reader["MeetingID"]);
+                    model.MeetingDate = Convert.ToDateTime(reader["MeetingDate"]);
+                    model.MeetingVenueID = Convert.ToInt32(reader["MeetingVenueID"]);
+                    model.MeetingTypeID = Convert.ToInt32(reader["MeetingTypeID"]);
+                    model.DepartmentID = Convert.ToInt32(reader["DepartmentID"]);
+                    model.MeetingDescription = reader["MeetingDescription"].ToString();
+                    model.DocumentPath = reader["DocumentPath"].ToString();
+                    model.isCancelled = Convert.ToBoolean(reader["IsCancelled"]);
+                    model.CancellationReason = reader["CancellationReason"].ToString();
+
+                    if (reader["CancellationDateTime"] != DBNull.Value)
+                        model.CancellationDateTime = Convert.ToDateTime(reader["CancellationDateTime"]);
+                }
+            }
+
+            return View(model);
+        }
+        #endregion
+
+        #region MeetingSave
+        [HttpPost]
+        public IActionResult MeetingSave(Meetings model, IFormFile DocumentFile)
+        {
+            if (model.MeetingVenueID == 0)
+                ModelState.AddModelError("MeetingVenueID", "Please select a Venue.");
+
+            if (model.MeetingTypeID == 0)
+                ModelState.AddModelError("MeetingTypeID", "Please select a Meeting Type.");
+
+            if (model.DepartmentID == 0)
+                ModelState.AddModelError("DepartmentID", "Please select a Department.");
+
+            ModelState.Remove("MeetingVenueName");
+            ModelState.Remove("MeetingTypeName");
+            ModelState.Remove("DepartmentName");
+            ModelState.Remove("MeetingDate");
+            ModelState.Remove("Created");
+            ModelState.Remove("Modified");
+            ModelState.Remove("CancellationDateTime");
+            ModelState.Remove("CancellationReason");
+            ModelState.Remove("MeetingDescription");
+            ModelState.Remove("DocumentPath");
+            ModelState.Remove("DocumentFile");
+
+            if (!ModelState.IsValid)
+            {
+                ViewBag.VenueList = VenueDropDown();
+                ViewBag.TypeList = TypeDropDown();
+                ViewBag.DepartmentList = DepartmentDropDown();
+
+                return View("MeetingAddEdit", model);
+            }
+
+            string filePath = model.DocumentPath;
+
+            if (DocumentFile != null)
+            {
+                string folder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/Documents");
+
+                if (!Directory.Exists(folder))
+                    Directory.CreateDirectory(folder);
+
+                string fileName = Guid.NewGuid() + Path.GetExtension(DocumentFile.FileName);
+                string path = Path.Combine(folder, fileName);
+
+                using (FileStream stream = new FileStream(path, FileMode.Create))
+                {
+                    DocumentFile.CopyTo(stream);
+                }
+
+                filePath = "/Documents/" + fileName;
+            }
+
+            using SqlConnection con = new SqlConnection(_configuration.GetConnectionString("cs"));
+            con.Open();
+
+            using SqlCommand cmd = con.CreateCommand();
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            if (model.MeetingID == 0)
+            {
+                cmd.CommandText = "SP_MOM_Meetings_Insert";
+            }
+            else
+            {
+                cmd.CommandText = "SP_MOM_Meetings_Update";
+                cmd.Parameters.Add("@MeetingID", SqlDbType.Int).Value = model.MeetingID;
+            }
+
+            cmd.Parameters.Add("@MeetingVenueID", SqlDbType.Int).Value = model.MeetingVenueID;
+            cmd.Parameters.Add("@MeetingTypeID", SqlDbType.Int).Value = model.MeetingTypeID;
+            cmd.Parameters.Add("@DepartmentID", SqlDbType.Int).Value = model.DepartmentID;
+            cmd.Parameters.Add("@MeetingDescription", SqlDbType.NVarChar).Value = string.IsNullOrEmpty(model.MeetingDescription) ? DBNull.Value : model.MeetingDescription;
+            cmd.Parameters.Add("@DocumentPath", SqlDbType.NVarChar).Value = string.IsNullOrEmpty(filePath) ? DBNull.Value : filePath;
+            cmd.Parameters.Add("@IsCancelled", SqlDbType.Bit).Value = model.isCancelled;
+            cmd.Parameters.Add("@CancellationReason", SqlDbType.NVarChar).Value = string.IsNullOrEmpty(model.CancellationReason) ? DBNull.Value : model.CancellationReason;
+
+            cmd.ExecuteNonQuery();
+
+            return RedirectToAction("MeetingList");
+        }
+        #endregion
+
+        #region DeleteMeeting
+        [HttpPost]
+        public IActionResult DeleteMeeting(int MeetingID)
+        {
+            using SqlConnection con = new SqlConnection(_configuration.GetConnectionString("cs"));
+
+            using SqlCommand cmd = new SqlCommand("SP_MOM_Meetings_Delete", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+            cmd.Parameters.AddWithValue("@MeetingID", MeetingID);
+
+            con.Open();
+            cmd.ExecuteNonQuery();
+
+            return RedirectToAction("MeetingList");
+        }
+        #endregion
+
+        #region VenueDropDown
+        public List<SelectListItem> VenueDropDown()
+        {
+            List<SelectListItem> list = new List<SelectListItem>();
+
+            using SqlConnection con = new SqlConnection(_configuration.GetConnectionString("cs"));
+
+            using SqlCommand cmd = new SqlCommand("PR_MOM_MeetingVenue_DropDown", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            con.Open();
+
+            using SqlDataReader reader = cmd.ExecuteReader();
+
+            while (reader.Read())
+            {
+                list.Add(new SelectListItem(reader["MeetingVenueName"].ToString(),
+                    reader["MeetingVenueID"].ToString()));
+            }
+
+            return list;
+        }
+        #endregion
+
+        #region TypeDropDown
+        public List<SelectListItem> TypeDropDown()
+        {
+            List<SelectListItem> list = new List<SelectListItem>();
+
+            using SqlConnection con = new SqlConnection(_configuration.GetConnectionString("cs"));
+
+            using SqlCommand cmd = new SqlCommand("PR_MOM_MeetingTypeDropDown", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            con.Open();
+
+            using SqlDataReader reader = cmd.ExecuteReader();
+
+            while (reader.Read())
+            {
+                list.Add(new SelectListItem(reader["MeetingTypeName"].ToString(),
+                    reader["MeetingTypeID"].ToString()));
+            }
+
+            return list;
+        }
+        #endregion
+
+        #region DepartmentDropDown
+        public List<SelectListItem> DepartmentDropDown()
+        {
+            List<SelectListItem> list = new List<SelectListItem>();
+
+            using SqlConnection con = new SqlConnection(_configuration.GetConnectionString("cs"));
+
+            using SqlCommand cmd = new SqlCommand("SP_MOM_Department_DropDown", con);
+            cmd.CommandType = CommandType.StoredProcedure;
+
+            con.Open();
+
+            using SqlDataReader reader = cmd.ExecuteReader();
+
+            while (reader.Read())
+            {
+                list.Add(new SelectListItem(reader["DepartmentName"].ToString(),
+                    reader["DepartmentID"].ToString()));
+            }
+
+            return list;
+        }
+        #endregion
     }
 }

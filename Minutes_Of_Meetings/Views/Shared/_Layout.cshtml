@@ -1,12 +1,11 @@
-﻿
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="en">
 
 <head>
     <meta charset="utf-8">
     <meta content="width=device-width, initial-scale=1.0" name="viewport">
 
-    <title>Dashboard - NiceAdmin Bootstrap Template</title>
+    <title>MoM Admin</title>
     <meta content="" name="description">
     <meta content="" name="keywords">
 
@@ -29,7 +28,61 @@
 
     <!-- Template Main CSS File -->
     <link href="~/assets/css/style.css" rel="stylesheet">
+    <style>
+        /* Container for horizontal scroll only if screen is very small */
+        .table-responsive-custom {
+            overflow-x: auto;
+            position: relative;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            background: white;
+            margin-top: 20px;
+        }
 
+        /* Compact Table Styling */
+        .table-compact {
+            width: 100%;
+            margin-bottom: 0 !important;
+            table-layout: auto; /* Columns shrink to content size */
+        }
+
+            .table-compact th,
+            .table-compact td {
+                white-space: nowrap; /* Prevents text wrapping to keep rows thin */
+                padding: 8px 12px !important; /* Tightens internal spacing */
+            }
+
+                /* Sticky Action Column */
+                .table-compact th:last-child,
+                .table-compact td:last-child {
+                    position: sticky;
+                    right: 0;
+                    background-color: #ffffff !important;
+                    z-index: 2;
+                    border-left: 2px solid #dee2e6;
+                    width: 100px;
+                }
+
+            .table-compact thead th:last-child {
+                z-index: 3;
+                background-color: #f8f9fa !important;
+            }
+
+        /* Scrollbar Polish */
+        .table-responsive-custom::-webkit-scrollbar {
+            height: 8px;
+        }
+
+        .table-responsive-custom::-webkit-scrollbar-thumb {
+            background: #ced4da;
+            border-radius: 4px;
+        }
+
+        .pagination-info {
+            font-size: 0.875rem;
+            color: #6c757d;
+        }
+    </style>
     <!-- =======================================================
     * Template Name: NiceAdmin
     * Template URL: https://bootstrapmade.com/nice-admin-bootstrap-admin-html-template/
@@ -46,7 +99,7 @@
         <div class="d-flex align-items-center justify-content-between">
             <a asp-controller="Home" asp-action="Index" class="logo d-flex align-items-center">
                 <img src="~/assets/img/logo.png" alt="">
-                <span class="d-none d-lg-block">NiceAdmin</span>
+                <span class="d-none d-lg-block">MOM</span>
             </a>
             <i class="bi bi-list toggle-sidebar-btn"></i>
         </div>
@@ -117,19 +170,67 @@
     <!-- ======= Footer ======= -->
     <footer id="footer" class="footer">
         <div class="copyright">
-            &copy; Copyright <strong><span>NiceAdmin</span></strong>. All Rights Reserved
+            &copy; Copyright <strong><span>MOM</span></strong>. All Rights Reserved
         </div>
         <div class="credits">
             <!-- All the links in the footer should remain intact. -->
             <!-- You can delete the links only if you purchased the pro version. -->
             <!-- Licensing information: https://bootstrapmade.com/license/ -->
             <!-- Purchase the pro version with working PHP/AJAX contact form: https://bootstrapmade.com/nice-admin-bootstrap-admin-html-template/ -->
-            Designed by <a href="https://bootstrapmade.com/">BootstrapMade</a>
+            Designed by <a href="https://bootstrapmade.com/">Het Kanasagara</a>
         </div>
     </footer><!-- End Footer -->
 
     <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
+    <script>
 
+        (function() {
+            let currentPage = 1;
+            document.addEventListener("DOMContentLoaded", function() {
+                const searchInput = document.getElementById('searchInput');
+                const entriesDropdown = document.getElementById('entriesPerPage');
+                const tableBody = document.getElementById('tableBody');
+                const paginationControls = document.getElementById('paginationControls');
+                const paginationInfo = document.getElementById('paginationInfo');
+
+                function renderTable() {
+                    const filter = searchInput.value.toLowerCase();
+                    const pageSize = parseInt(entriesDropdown.value);
+                    const allRows = Array.from(tableBody.querySelectorAll('tr'));
+                    const filteredRows = allRows.filter(row => row.innerText.toLowerCase().includes(filter));
+                    const totalEntries = filteredRows.length;
+                    const totalPages = Math.ceil(totalEntries / pageSize);
+                    if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+                    const start = (currentPage - 1) * pageSize;
+                    const end = start + pageSize;
+                    allRows.forEach(row => row.style.display = 'none');
+                    filteredRows.slice(start, end).forEach(row => row.style.display = '');
+                    paginationInfo.innerText = `Showing ${totalEntries > 0 ? start + 1 : 0} to ${Math.min(end, totalEntries)} of ${totalEntries} entries`;
+                    renderControls(totalPages);
+                }
+
+                function renderControls(totalPages) {
+                    paginationControls.innerHTML = '';
+                    if(totalPages <= 1) return;
+                    paginationControls.innerHTML += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><a class="page-link" href="javascript:void(0)" data-page="${currentPage - 1}">Previous</a></li>`;
+                    for (let i = 1; i <= totalPages; i++) {
+                        paginationControls.innerHTML += `<li class="page-item ${currentPage === i ? 'active' : ''}"><a class="page-link" href="javascript:void(0)" data-page="${i}">${i}</a></li>`;
+                    }
+                    paginationControls.innerHTML += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="javascript:void(0)" data-page="${currentPage + 1}">Next</a></li>`;
+                    paginationControls.querySelectorAll('.page-link').forEach(link => {
+                        link.addEventListener('click', function() {
+                            const page = parseInt(this.getAttribute('data-page'));
+                            if (page > 0 && page <= totalPages) { currentPage = page; renderTable(); }
+                        });
+                    });
+                }
+                searchInput.addEventListener('keyup', () => { currentPage = 1; renderTable(); });
+                entriesDropdown.addEventListener('change', () => { currentPage = 1; renderTable(); });
+                renderTable();
+            });
+        })();
+
+    </script>
     <!-- Vendor JS Files -->
     <script src="~/assets/vendor/apexcharts/apexcharts.min.js"></script>
     <script src="~/assets/vendor/bootstrap/js/bootstrap.bundle.min.js"></script>
@@ -142,7 +243,10 @@
 
     <!-- Template Main JS File -->
     <script src="~/assets/js/main.js"></script>
-
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
+    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+    @await RenderSectionAsync("Scripts", required: false)
 </body>
-
 </html>
+

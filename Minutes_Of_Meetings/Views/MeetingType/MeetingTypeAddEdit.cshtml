@@ -1,1 +1,46 @@
-﻿
+﻿@model Minutes_Of_Meetings.Models.MeetingType
+
+<div class="pagetitle">
+    <h1>@(Model.MeetingTypeID == 0 ? "Add Meeting Type" : "Edit Meeting Type")</h1>
+</div>
+
+<section class="section">
+    <div class="row justify-content-center">
+        <div class="col-lg-6">
+            <div class="card shadow-sm">
+                <div class="card-body">
+
+                    <h5 class="card-title">Meeting Type Details</h5>
+
+                    <form asp-action="MeetingTypeAddEdit" method="post">
+
+                        <input type="hidden" asp-for="MeetingTypeID" />
+
+                        <div class="mb-3">
+                            <label asp-for="MeetingTypeName" class="form-label fw-bold"></label>
+                            <input asp-for="MeetingTypeName" class="form-control" placeholder="Enter meeting type name" />
+                            <span asp-validation-for="MeetingTypeName" class="text-danger"></span>
+                        </div>
+
+                        <div class="mb-3">
+                            <label asp-for="Remarks" class="form-label fw-bold"></label>
+                            <input asp-for="Remarks" class="form-control" placeholder="Enter remarks" />
+                        </div>
+
+                        <div class="text-center">
+                            <button type="submit" class="btn btn-primary px-4">
+                                @(Model.MeetingTypeID == 0 ? "Save Meeting Type" : "Update Meeting Type")
+                            </button>
+
+                            <a asp-action="MeetingTypeList" class="btn btn-secondary px-4">
+                                Cancel
+                            </a>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
