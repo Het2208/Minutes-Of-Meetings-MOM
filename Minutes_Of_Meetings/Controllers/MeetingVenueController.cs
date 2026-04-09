@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Minutes_Of_Meetings.Models;
 using System.Data;
@@ -152,6 +152,15 @@ namespace Minutes_Of_Meetings.Controllers
                 SqlConnection sqlConnection = new SqlConnection(cs);
                 sqlConnection.Open();
 
+                SqlCommand checkCmd = new SqlCommand("SELECT COUNT(1) FROM MOM_Meetings WHERE MeetingVenueID = @ID", sqlConnection);
+                checkCmd.Parameters.AddWithValue("@ID", MeetingVenueID);
+                if (Convert.ToInt32(checkCmd.ExecuteScalar()) > 0)
+                {
+                    TempData["ErrorMessage"] = "Cannot delete this record. It is used in another table.";
+                    sqlConnection.Close();
+                    return RedirectToAction("MeetingVenueList");
+                }
+
                 SqlCommand sqlCommand = sqlConnection.CreateCommand();
                 sqlCommand.CommandType = CommandType.StoredProcedure;
                 sqlCommand.CommandText = "SP_MOM_MeetingVenue_Delete";
@@ -159,10 +168,16 @@ namespace Minutes_Of_Meetings.Controllers
 
                 sqlCommand.ExecuteNonQuery();
                 sqlConnection.Close();
+
+                TempData["DeleteSuccess"] = true;
             }
-            catch (Exception ex)
+            catch (SqlException ex) when (ex.Number == 547)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = "Cannot delete this record. It is used in another table.";
+            }
+            catch (Exception)
+            {
+                TempData["ErrorMessage"] = "An error occurred while deleting the record.";
             }
 
             return RedirectToAction("MeetingVenueList");

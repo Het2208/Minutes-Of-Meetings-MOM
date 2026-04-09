@@ -1,88 +1,87 @@
-﻿@model Minutes_Of_Meetings.Models.Meetings
+@model Minutes_Of_Meetings.Models.Meetings
 
-<div class="pagetitle">
-    <h1>@(Model.MeetingID == 0 ? "Schedule Meeting" : "Edit Meeting")</h1>
-</div>
-
-<section class="section">
-    <div class="card">
+<div class="container mt-4">
+    <div class="card shadow-sm">
+        <div class="card-header bg-white">
+            <h4>@(Model.MeetingID == 0 ? "Schedule Meeting" : "Edit Meeting Details")</h4>
+        </div>
         <div class="card-body">
-
-            <form asp-controller="Meeting" asp-action="MeetingSave" method="post" enctype="multipart/form-data">
-                
-                <div asp-validation-summary="ModelOnly" class="text-danger"></div>
-
+            <form asp-action="MeetingSave" method="post" enctype="multipart/form-data">
+                @Html.AntiForgeryToken()
                 <input type="hidden" asp-for="MeetingID" />
                 <input type="hidden" asp-for="DocumentPath" />
 
-                <div class="row mt-3">
-
-                    <div class="col-md-6 mb-3">
-                        <label>Meeting Venue</label>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <label asp-for="MeetingVenueID" class="form-label font-weight-bold"></label>
                         <select asp-for="MeetingVenueID" asp-items="ViewBag.VenueList" class="form-select">
-                            <option value="0">Select Venue</option>
+                            <option value="">-- Select Venue --</option>
                         </select>
                         <span asp-validation-for="MeetingVenueID" class="text-danger"></span>
                     </div>
 
-                    <div class="col-md-6 mb-3">
-                        <label>Meeting Type</label>
+                    <div class="col-md-6">
+                        <label asp-for="MeetingTypeID" class="form-label"></label>
                         <select asp-for="MeetingTypeID" asp-items="ViewBag.TypeList" class="form-select">
-                            <option value="0">Select Type</option>
+                            <option value="">-- Select Type --</option>
                         </select>
                         <span asp-validation-for="MeetingTypeID" class="text-danger"></span>
                     </div>
 
-                    <div class="col-md-6 mb-3">
-                        <label>Department</label>
+                    <div class="col-md-6">
+                        <label asp-for="DepartmentID" class="form-label"></label>
                         <select asp-for="DepartmentID" asp-items="ViewBag.DepartmentList" class="form-select">
-                            <option value="0">Select Department</option>
+                            <option value="">-- Select Department --</option>
                         </select>
                         <span asp-validation-for="DepartmentID" class="text-danger"></span>
                     </div>
 
-                    <div class="col-md-6 mb-3">
-                        <label>Description</label>
-                        <input asp-for="MeetingDescription" class="form-control" />
+                    <div class="col-md-6">
+                        <label asp-for="MeetingDate" class="form-label"></label>
+                        <input asp-for="MeetingDate" class="form-control" type="date" />
+                        <span asp-validation-for="MeetingDate" class="text-danger"></span>
                     </div>
 
-                    <div class="col-md-6 mb-3">
-                        <label>Upload Document</label>
-                        <input type="file" name="DocumentFile" class="form-control" />
-                        @if (!string.IsNullOrEmpty(Model.DocumentPath))
-                        {
-                            <div class="mt-2">
-                                <small class="text-muted">Current document: <a href="@Model.DocumentPath" target="_blank">View File</a></small>
-                            </div>
-                        }
+                    <div class="col-12">
+                        <label asp-for="MeetingDescription" class="form-label"></label>
+                        <textarea asp-for="MeetingDescription" class="form-control" rows="2"></textarea>
                     </div>
 
-                    <div class="col-md-6 mb-3">
-                        <label>Cancelled?</label>
-                        <select asp-for="isCancelled" class="form-select">
-                            <option value="false">No</option>
-                            <option value="true">Yes</option>
-                        </select>
+                    <div class="col-md-6">
+                        <label class="form-label">Upload Document</label>
+                        <input type="file" name="File" class="form-control" />
                     </div>
 
-                    <div class="col-md-6 mb-3">
-                        <label>Cancellation Reason</label>
-                        <input asp-for="CancellationReason" class="form-control" />
-                    </div>
-
-                    <div class="col-12 text-center mt-4">
-                        <button type="submit" class="btn btn-primary px-5">Save</button>
-                        <a asp-controller="Meeting" asp-action="MeetingList" class="btn btn-secondary px-5">Cancel</a>
-                        <div class="mt-3">
-                            <span class="text-danger">@Html.ValidationMessage("MeetingID")</span>
-                            <span class="text-danger">@Html.ValidationMessage("CustomError")</span>
+                    <div class="col-md-3">
+                        <label class="form-label">Cancelled?</label>
+                        <div class="form-check form-switch mt-2">
+                            <input asp-for="isCancelled" class="form-check-input" type="checkbox" id="cancelSwitch">
                         </div>
                     </div>
 
+                    <div class="col-12" id="reasonBox" style="display:@(Model.isCancelled ? "block" : "none")">
+                        <label asp-for="CancellationReason" class="form-label"></label>
+                        <input asp-for="CancellationReason" class="form-control" />
+                    </div>
+
+                    <div class="col-12 text-end mt-4">
+                        <a asp-action="MeetingList" class="btn btn-light">Back to List</a>
+                        <button type="submit" class="btn btn-primary px-4">Save Meeting</button>
+                    </div>
                 </div>
-
             </form>
-
         </div>
     </div>
-</section>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $(document).ready(function() {
+            $('#cancelSwitch').change(function() {
+                if(this.checked) $('#reasonBox').fadeIn();
+                else $('#reasonBox').fadeOut();
+            });
+        });
+    </script>
+}

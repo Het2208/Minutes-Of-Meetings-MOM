@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using ClosedXML.Excel;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 using Minutes_Of_Meetings.Models;
@@ -177,18 +178,40 @@ namespace Minutes_Of_Meetings.Controllers
         [HttpPost]
         public IActionResult DeleteStaffMember(int StaffID)
         {
-            string cs = configuration.GetConnectionString("cs");
+            try
+            {
+                string cs = configuration.GetConnectionString("cs");
 
-            SqlConnection sqlConnection = new SqlConnection(cs);
-            sqlConnection.Open();
+                SqlConnection sqlConnection = new SqlConnection(cs);
+                sqlConnection.Open();
 
-            SqlCommand sqlCommand = sqlConnection.CreateCommand();
-            sqlCommand.CommandType = CommandType.StoredProcedure;
-            sqlCommand.CommandText = "SP_MOM_Staff_Delete";
-            sqlCommand.Parameters.Add("@StaffID", SqlDbType.Int).Value = StaffID;
+                SqlCommand checkCmd = new SqlCommand("SELECT COUNT(1) FROM MOM_MeetingMember WHERE StaffID = @ID", sqlConnection);
+                checkCmd.Parameters.AddWithValue("@ID", StaffID);
+                if (Convert.ToInt32(checkCmd.ExecuteScalar()) > 0)
+                {
+                    TempData["ErrorMessage"] = "Cannot delete this record. It is used in another table.";
+                    sqlConnection.Close();
+                    return RedirectToAction("StaffMemberList");
+                }
 
-            sqlCommand.ExecuteNonQuery();
-            sqlConnection.Close();
+                SqlCommand sqlCommand = sqlConnection.CreateCommand();
+                sqlCommand.CommandType = CommandType.StoredProcedure;
+                sqlCommand.CommandText = "SP_MOM_Staff_Delete";
+                sqlCommand.Parameters.Add("@StaffID", SqlDbType.Int).Value = StaffID;
+
+                sqlCommand.ExecuteNonQuery();
+                sqlConnection.Close();
+
+                TempData["DeleteSuccess"] = true;
+            }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                TempData["ErrorMessage"] = "Cannot delete this record. It is used in another table.";
+            }
+            catch (Exception)
+            {
+                TempData["ErrorMessage"] = "An error occurred while deleting the record.";
+            }
 
             return RedirectToAction("StaffMemberList");
         }
@@ -215,7 +238,8 @@ namespace Minutes_Of_Meetings.Controllers
             {
                 deptList.Add(new SelectListItem(
                     reader["DepartmentName"].ToString(),
-                    reader["DepartmentID"].ToString()));
+                    reader["DepartmentID"].ToString())
+                );
             }
 
             reader.Close();
@@ -224,5 +248,63 @@ namespace Minutes_Of_Meetings.Controllers
             return deptList;
         }
         #endregion
+    
+
+    public IActionResult ExportExcel()
+        {
+            try
+            {
+                DataTable dt = new DataTable();
+                string cs = configuration.GetConnectionString("cs");
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+                    using (SqlCommand cmd = con.CreateCommand())
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandText = "SP_MOM_Staff_SelectAll";
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            dt.Load(reader);
+                        }
+                    }
+                }
+
+                using (var Workbook = new XLWorkbook())
+                {
+                    var worksheet = Workbook.Worksheets.Add("StaffMembers");
+                    for (int i = 0; i < dt.Columns.Count; i++)
+                    {
+                        worksheet.Cell(1, i + 1).Value = dt.Columns[i].ColumnName;
+                        worksheet.Cell(1, i + 1).Style.Font.Bold = true;
+                    }
+                    for (int row = 0; row < dt.Rows.Count; row++)
+                    {
+                        for (int col = 0; col < dt.Columns.Count; col++)
+                        {
+                            worksheet.Cell(row + 2, col + 1).Value = dt.Rows[row][col]?.ToString();
+                        }
+                    }
+                    worksheet.Columns().AdjustToContents();
+
+                    using (var stream = new MemoryStream())
+                    {
+                        Workbook.SaveAs(stream);
+                        var content = stream.ToArray();
+                        return File(
+                            content,
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            "StaffMembers.xlsx"
+                        );
+                    }
+                }
+            }
+
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = "An error occurred while exporting to Excel: " + ex.Message;
+                return RedirectToAction("StaffMemberList");
+            }
+        }
     }
 }

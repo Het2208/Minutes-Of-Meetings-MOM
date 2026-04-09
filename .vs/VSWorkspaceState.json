@@ -1,0 +1,14 @@
+{
+  "ExpandedNodes": [
+    "",
+    "\\Minutes_Of_Meetings",
+    "\\Minutes_Of_Meetings\\Controllers",
+    "\\Minutes_Of_Meetings\\Models",
+    "\\Minutes_Of_Meetings\\TagHelpers",
+    "\\Minutes_Of_Meetings\\Views",
+    "\\Minutes_Of_Meetings\\Views\\Department",
+    "\\Minutes_Of_Meetings\\Views\\MeetingType"
+  ],
+  "SelectedNode": "\\Minutes_Of_Meetings\\Views\\MeetingType\\MeetingTypeAddEdit.cshtml",
+  "PreviewInSolutionExplorer": false
+}

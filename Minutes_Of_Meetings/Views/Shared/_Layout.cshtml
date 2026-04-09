@@ -94,7 +94,7 @@
 
 <body>
 
-    <!-- ======= Header ======= -->
+    @* <!-- ======= Header ======= -->
     <header id="header" class="header fixed-top d-flex align-items-center">
         <div class="d-flex align-items-center justify-content-between">
             <a asp-controller="Home" asp-action="Index" class="logo d-flex align-items-center">
@@ -103,10 +103,12 @@
             </a>
             <i class="bi bi-list toggle-sidebar-btn"></i>
         </div>
-    </header>
+    </header> *@
+
+    @Html.Partial("_Header")
 
     <!-- ======= Sidebar ======= -->
-    <aside id="sidebar" class="sidebar">
+    @* <aside id="sidebar" class="sidebar">
         <ul class="sidebar-nav" id="sidebar-nav">
 
             <li class="nav-item">
@@ -159,7 +161,9 @@
                 </a>
             </li>
         </ul>
-    </aside>
+    </aside> *@
+
+    @Html.Partial("_Sidebar")
 
     <!-- ======= Main Content ======= -->
     <main id="main" class="main">
@@ -168,7 +172,7 @@
 
 
     <!-- ======= Footer ======= -->
-    <footer id="footer" class="footer">
+     <footer id="footer" class="footer">
         <div class="copyright">
             &copy; Copyright <strong><span>MOM</span></strong>. All Rights Reserved
         </div>
@@ -179,57 +183,90 @@
             <!-- Purchase the pro version with working PHP/AJAX contact form: https://bootstrapmade.com/nice-admin-bootstrap-admin-html-template/ -->
             Designed by <a href="https://bootstrapmade.com/">Het Kanasagara</a>
         </div>
-    </footer><!-- End Footer -->
+    </footer><!-- End Footer --> 
 
     <a href="#" class="back-to-top d-flex align-items-center justify-content-center"><i class="bi bi-arrow-up-short"></i></a>
     <script>
+        document.addEventListener("DOMContentLoaded", function () {
 
-        (function() {
             let currentPage = 1;
-            document.addEventListener("DOMContentLoaded", function() {
-                const searchInput = document.getElementById('searchInput');
-                const entriesDropdown = document.getElementById('entriesPerPage');
-                const tableBody = document.getElementById('tableBody');
-                const paginationControls = document.getElementById('paginationControls');
-                const paginationInfo = document.getElementById('paginationInfo');
 
-                function renderTable() {
-                    const filter = searchInput.value.toLowerCase();
-                    const pageSize = parseInt(entriesDropdown.value);
-                    const allRows = Array.from(tableBody.querySelectorAll('tr'));
-                    const filteredRows = allRows.filter(row => row.innerText.toLowerCase().includes(filter));
-                    const totalEntries = filteredRows.length;
-                    const totalPages = Math.ceil(totalEntries / pageSize);
-                    if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
-                    const start = (currentPage - 1) * pageSize;
-                    const end = start + pageSize;
-                    allRows.forEach(row => row.style.display = 'none');
-                    filteredRows.slice(start, end).forEach(row => row.style.display = '');
-                    paginationInfo.innerText = `Showing ${totalEntries > 0 ? start + 1 : 0} to ${Math.min(end, totalEntries)} of ${totalEntries} entries`;
-                    renderControls(totalPages);
+            const entriesDropdown = document.getElementById('entriesPerPage');
+            const tableBody = document.getElementById('tableBody');
+            const paginationControls = document.getElementById('paginationControls');
+            const paginationInfo = document.getElementById('paginationInfo');
+
+            function renderTable() {
+
+                const pageSize = parseInt(entriesDropdown.value);
+                const allRows = Array.from(tableBody.querySelectorAll('tr'));
+
+                const totalEntries = allRows.length;
+                const totalPages = Math.ceil(totalEntries / pageSize);
+
+                if (currentPage > totalPages) currentPage = totalPages;
+
+                const start = (currentPage - 1) * pageSize;
+                const end = start + pageSize;
+
+                allRows.forEach(row => row.style.display = 'none');
+
+                allRows.slice(start, end).forEach(row => row.style.display = '');
+
+                paginationInfo.innerText =
+                    `Showing ${start + 1} to ${Math.min(end, totalEntries)} of ${totalEntries} entries`;
+
+                renderControls(totalPages);
+            }
+
+            function renderControls(totalPages) {
+
+                paginationControls.innerHTML = '';
+
+                if (totalPages <= 1) return;
+
+                paginationControls.innerHTML +=
+                    `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}">
+                        <a class="page-link" href="#" data-page="${currentPage - 1}">Previous</a>
+                    </li>`;
+
+                for (let i = 1; i <= totalPages; i++) {
+                    paginationControls.innerHTML +=
+                        `<li class="page-item ${currentPage === i ? 'active' : ''}">
+                            <a class="page-link" href="#" data-page="${i}">${i}</a>
+                        </li>`;
                 }
 
-                function renderControls(totalPages) {
-                    paginationControls.innerHTML = '';
-                    if(totalPages <= 1) return;
-                    paginationControls.innerHTML += `<li class="page-item ${currentPage === 1 ? 'disabled' : ''}"><a class="page-link" href="javascript:void(0)" data-page="${currentPage - 1}">Previous</a></li>`;
-                    for (let i = 1; i <= totalPages; i++) {
-                        paginationControls.innerHTML += `<li class="page-item ${currentPage === i ? 'active' : ''}"><a class="page-link" href="javascript:void(0)" data-page="${i}">${i}</a></li>`;
-                    }
-                    paginationControls.innerHTML += `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}"><a class="page-link" href="javascript:void(0)" data-page="${currentPage + 1}">Next</a></li>`;
-                    paginationControls.querySelectorAll('.page-link').forEach(link => {
-                        link.addEventListener('click', function() {
-                            const page = parseInt(this.getAttribute('data-page'));
-                            if (page > 0 && page <= totalPages) { currentPage = page; renderTable(); }
-                        });
+                paginationControls.innerHTML +=
+                    `<li class="page-item ${currentPage === totalPages ? 'disabled' : ''}">
+                        <a class="page-link" href="#" data-page="${currentPage + 1}">Next</a>
+                    </li>`;
+
+                document.querySelectorAll('.page-link').forEach(link => {
+
+                    link.addEventListener('click', function (e) {
+
+                        e.preventDefault();
+
+                        const page = parseInt(this.getAttribute('data-page'));
+
+                        if (page >= 1 && page <= totalPages) {
+                            currentPage = page;
+                            renderTable();
+                        }
                     });
-                }
-                searchInput.addEventListener('keyup', () => { currentPage = 1; renderTable(); });
-                entriesDropdown.addEventListener('change', () => { currentPage = 1; renderTable(); });
+
+                });
+            }
+
+            entriesDropdown.addEventListener('change', function () {
+                currentPage = 1;
                 renderTable();
             });
-        })();
 
+            renderTable();
+
+        });
     </script>
     <!-- Vendor JS Files -->
     <script src="~/assets/vendor/apexcharts/apexcharts.min.js"></script>
@@ -243,9 +280,11 @@
 
     <!-- Template Main JS File -->
     <script src="~/assets/js/main.js"></script>
-    <script src="~/lib/jquery/dist/jquery.min.js"></script>
-    <script src="~/lib/jquery-validation/dist/jquery.validate.min.js"></script>
-    <script src="~/lib/jquery-validation-unobtrusive/dist/jquery.validate.unobtrusive.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validate/1.19.5/jquery.validate.min.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jquery-validation-unobtrusive/3.2.12/jquery.validate.unobtrusive.min.js"></script>
     @await RenderSectionAsync("Scripts", required: false)
 </body>
 </html>

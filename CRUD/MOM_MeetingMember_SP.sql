@@ -1,5 +1,6 @@
--- SP_MOM_MeetingMember_SelectAll
+-- SP_MOM_MeetingMember_SelectAll p
 alter PROC SP_MOM_MeetingMember_SelectAll
+    @SearchText VARCHAR(255) = NULL
 AS
 BEGIN
     SELECT
@@ -17,6 +18,8 @@ BEGIN
     on mm.MeetingID = mme.MeetingID
     inner join MOM_MeetingType mt
     on mt.MeetingTypeID = mme.MeetingTypeID
+    WHERE (@SearchText IS NULL 
+           OR mt.MeetingTypeName LIKE '%' + @SearchText + '%')
 END
 
 

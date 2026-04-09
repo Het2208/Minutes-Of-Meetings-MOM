@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "Meeting Venue List";
 }
 @model List<Minutes_Of_Meetings.Models.MeetingVenue>
@@ -28,11 +28,13 @@
                             <h5 class="card-title mb-0">Venues</h5>
                             <div class="d-flex align-items-center gap-2">
                                 <label class="small text-muted mb-0">Show</label>
-                                <select id="entriesPerPage" class="form-select form-select-sm" style="width: auto;">
+
+                                <select id="entriesPerPage" class="form-select form-select-sm entries-per-page" style="width: auto;">
                                     <option value="5">5</option>
                                     <option value="10" selected>10</option>
                                     <option value="15">15</option>
                                 </select>
+
                             </div>
                         </div>
 
@@ -63,7 +65,8 @@
                     </div>
 
                     <div class="table-responsive-custom">
-                        <table class="table table-hover table-sticky-actions align-middle">
+
+                        <table class="table table-hover table-sticky-actions align-middle paginated-table">
                             <thead class="table-light">
                                 <tr class="text-center">
                                     <th>ID</th>
@@ -74,7 +77,7 @@
                                 </tr>
                             </thead>
 
-                            <tbody>
+                            <tbody class="table-body">
                                 @foreach (var item in Model)
                                 {
                                     <tr class="text-center">
@@ -104,12 +107,13 @@
                             </tbody>
 
                         </table>
+
                     </div>
 
                     <div class="d-flex justify-content-between align-items-center mt-3">
-                        <div id="paginationInfo" class="pagination-info"></div>
+                        <div class="pagination-info"></div>
                         <nav>
-                            <ul class="pagination pagination-sm mb-0" id="paginationControls"></ul>
+                            <ul class="pagination pagination-sm mb-0 pagination-controls"></ul>
                         </nav>
                     </div>
 
@@ -128,3 +132,16 @@
         );
     }
 </script>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <script>
+        alert("@TempData["ErrorMessage"]");
+    </script>
+}
+@if (TempData["DeleteSuccess"] != null && (bool)TempData["DeleteSuccess"])
+{
+    <script>
+        alert("Record deleted successfully!");
+    </script>
+}

@@ -1,5 +1,6 @@
 -- SP_MOM_MeetingVenue_SelectAll
-CREATE PROC SP_MOM_MeetingVenue_SelectAll
+alter PROC SP_MOM_MeetingVenue_SelectAll
+    @SearchText VARCHAR(255) = NULL
 AS
 BEGIN
     SELECT
@@ -8,20 +9,20 @@ BEGIN
         [dbo].MOM_MeetingVenue.[Created],
         [dbo].MOM_MeetingVenue.[Modified]
     FROM MOM_MeetingVenue
+    WHERE (@SearchText IS NULL 
+           OR MeetingVenueName LIKE '%' + @SearchText + '%')
 END
 
 
 -- SP_MOM_MeetingVenue_Insert "Conference Hall", '2025/01/12', '2025/01/21'
-CREATE PROC SP_MOM_MeetingVenue_Insert
-    @MeetingVenueName NVARCHAR(100),
-    @Created DATETIME,
-    @Modified DATETIME
+Alter PROC SP_MOM_MeetingVenue_Insert
+    @MeetingVenueName NVARCHAR(100)
 AS
 BEGIN
     INSERT INTO MOM_MeetingVenue
         (MeetingVenueName, Created, Modified)
     VALUES
-        (@MeetingVenueName, @Created, @Modified)
+        (@MeetingVenueName, GETDATE(), GETDATE())
 END
 
 
@@ -35,19 +36,16 @@ BEGIN
 END
 
 
--- SP_MOM_MeetingVenue_Update 1, "Board Room", '2025/01/12', '2025/01/21'
-CREATE PROC SP_MOM_MeetingVenue_Update
+-- SP_MOM_MeetingVenue_Update 4 ,  "Board Rooom"
+alter PROC SP_MOM_MeetingVenue_Update
     @MeetingVenueID INT,
-    @MeetingVenueName NVARCHAR(100),
-    @Created DATETIME,
-    @Modified DATETIME
+    @MeetingVenueName NVARCHAR(100)
 AS
 BEGIN
     UPDATE MOM_MeetingVenue
     SET
         MeetingVenueName = @MeetingVenueName,
-        Created = @Created,
-        Modified = @Modified
+        Modified = GETDATE()
     WHERE MeetingVenueID = @MeetingVenueID
 END
 
@@ -66,3 +64,11 @@ BEGIN
     WHERE MeetingVenueID = @MeetingVenueID
 END
 
+
+CREATE PROCEDURE [dbo].[PR_MOM_MeetingVenue_DropDown]
+AS
+BEGIN
+    SELECT MeetingVenueID, MeetingVenueName
+    FROM MOM_MeetingVenue
+    ORDER BY MeetingVenueName
+END

@@ -1,4 +1,4 @@
-﻿@{
+@{
     ViewData["Title"] = "Meeting Members";
 }
 @model List<Minutes_Of_Meetings.Models.MeetingMember>
@@ -108,7 +108,7 @@
                                 <label class="small text-muted mb-0">Show</label>
 
                                 <select id="entriesPerPage"
-                                        class="form-select form-select-sm"
+                                        class="form-select form-select-sm entries-per-page"
                                         style="width: auto;">
 
                                     <option value="5">5</option>
@@ -156,7 +156,7 @@
 
                     <div class="table-responsive-custom">
 
-                        <table class="table table-hover table-spaced align-middle" id="memberTable">
+                        <table class="table table-hover table-spaced align-middle paginated-table" id="memberTable">
 
                             <thead class="table-light">
 
@@ -174,7 +174,7 @@
                                 </tr>
                             </thead>
 
-                            <tbody id="tableBody">
+                            <tbody id="tableBody" class="table-body">
 
                                 @foreach (var item in Model)
                                 {
@@ -234,7 +234,7 @@
                         <div id="paginationInfo" class="pagination-info"></div>
 
                         <nav>
-                            <ul class="pagination pagination-sm mb-0" id="paginationControls"></ul>
+                            <ul class="pagination pagination-sm mb-0 pagination-controls" id="paginationControls"></ul>
                         </nav>
 
                     </div>
@@ -254,3 +254,16 @@
     );
     }
 </script>
+
+@if (TempData["ErrorMessage"] != null)
+{
+    <script>
+        alert("@TempData["ErrorMessage"]");
+    </script>
+}
+@if (TempData["DeleteSuccess"] != null && (bool)TempData["DeleteSuccess"])
+{
+    <script>
+        alert("Record deleted successfully!");
+    </script>
+}

@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.Data.SqlClient;
 using Minutes_Of_Meetings.Models;
 using System.Data;
@@ -8,76 +8,42 @@ namespace Minutes_Of_Meetings.Controllers
     public class DepartmentController : Controller
     {
         private readonly IConfiguration configuration;
-
         public DepartmentController(IConfiguration _configuration)
         {
             configuration = _configuration;
         }
+        #region Department List
 
-        #region DepartmentList
+        [HttpGet]
         public IActionResult DepartmentList()
         {
-            List<Department> list = new List<Department>();
-            string cs = configuration.GetConnectionString("cs");
-
-            SqlConnection connect = new SqlConnection(cs);
-            connect.Open();
-
-            SqlCommand cmd = new SqlCommand("SP_MOM_Department_SelectAll", connect);
-            cmd.CommandType = CommandType.StoredProcedure;
-
-            SqlDataReader reader = cmd.ExecuteReader();
-
-            while (reader.Read())
-            {
-                Department model = new Department();
-                model.DepartmentID = Convert.ToInt32(reader["DepartmentID"]);
-                model.DepartmentName = Convert.ToString(reader["DepartmentName"]);
-                model.Created = Convert.ToDateTime(reader["Created"]);
-                model.Modified = Convert.ToDateTime(reader["Modified"]);
-
-                list.Add(model);
-            }
-
-            reader.Close();
-            connect.Close();
-
+            List<Department> list = GetDepartments(null);
             return View(list);
-            }
-        #endregion
+        }
 
-        //[HttpGet]
-            //public IActionResult DepartmentList()
-            //{
-            //    List<Department> list = GetDepartments(null);
-            //    return View(list);
-            //}
+        [HttpPost]
+        public IActionResult DepartmentList(IFormCollection formData)
+        {
+            string searchText = formData["SearchText"].ToString();
 
-            //[HttpPost]
-            //public IActionResult DepartmentList(IFormCollection formData)
-            //{
-            //    string searchText = formData["SearchText"].ToString();
+            if (string.IsNullOrWhiteSpace(searchText))
+                searchText = null;
 
-            //    if (string.IsNullOrWhiteSpace(searchText))
-            //        searchText = null;
+            ViewBag.SearchText = searchText;
 
-            //    ViewBag.SearchText = searchText;
-
-            //    List<Department> list = GetDepartments(searchText);
-            //    return View(list);
-            //}
-
-        #region GetDepartments
+            List<Department> list = GetDepartments(searchText);
+            return View(list);
+        }
         private List<Department> GetDepartments(string searchText)
         {
             List<Department> list = new List<Department>();
 
             string cs = configuration.GetConnectionString("cs");
 
-            SqlConnection connect = new SqlConnection(cs);
-            
+            SqlConnection connection = new SqlConnection(cs);
+
             SqlCommand cmd = new SqlCommand();
-            cmd.Connection = connect;
+            cmd.Connection = connection;
             cmd.CommandText = "SP_MOM_Department_SelectAll";
             cmd.CommandType = CommandType.StoredProcedure;
 
@@ -86,20 +52,22 @@ namespace Minutes_Of_Meetings.Controllers
             else
                 cmd.Parameters.AddWithValue("@SearchText", DBNull.Value);
 
-            connect.Open();
+            connection.Open();
 
             SqlDataReader reader = cmd.ExecuteReader();
 
             while (reader.Read())
             {
                 Department d = new Department();
-                d.DepartmentID = Convert.ToInt32(reader["DepartmentID"]);
+                d.DepartmentID = Convert.ToInt32(reader["DepartmentId"]);
                 d.DepartmentName = reader["DepartmentName"].ToString();
+                d.Created = Convert.ToDateTime(reader["Created"]);
+                d.Modified = Convert.ToDateTime(reader["Modified"]);
                 list.Add(d);
             }
 
             reader.Close();
-            connect.Close();
+            connection.Close();
 
             return list;
         }
@@ -132,7 +100,6 @@ namespace Minutes_Of_Meetings.Controllers
                 reader.Close();
                 connection.Close();
             }
-
             return View(model);
         }
 
@@ -180,6 +147,15 @@ namespace Minutes_Of_Meetings.Controllers
                 SqlConnection sqlConnection = new SqlConnection(cs);
                 sqlConnection.Open();
 
+                SqlCommand checkCmd = new SqlCommand("SELECT (SELECT COUNT(1) FROM MOM_Meetings WHERE DepartmentID = @ID) + (SELECT COUNT(1) FROM MOM_Staff WHERE DepartmentID = @ID)", sqlConnection);
+                checkCmd.Parameters.AddWithValue("@ID", DepartmentID);
+                if (Convert.ToInt32(checkCmd.ExecuteScalar()) > 0)
+                {
+                    TempData["ErrorMessage"] = "Cannot delete this record. It is used in another table.";
+                    sqlConnection.Close();
+                    return RedirectToAction("DepartmentList");
+                }
+
                 SqlCommand sqlCommand = sqlConnection.CreateCommand();
                 sqlCommand.CommandType = CommandType.StoredProcedure;
                 sqlCommand.CommandText = "SP_MOM_Department_Delete";
@@ -187,10 +163,16 @@ namespace Minutes_Of_Meetings.Controllers
 
                 sqlCommand.ExecuteNonQuery();
                 sqlConnection.Close();
+
+                TempData["DeleteSuccess"] = true;
+            }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                TempData["ErrorMessage"] = "Cannot delete this record. It is used in another table.";
             }
             catch (Exception ex)
             {
-                TempData["ErrorMessage"] = ex.Message;
+                TempData["ErrorMessage"] = "An error occurred while deleting the record.";
             }
 
             return RedirectToAction("DepartmentList");

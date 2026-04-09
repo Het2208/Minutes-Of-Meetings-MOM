@@ -1,5 +1,6 @@
--- SP_MOM_Staff_SelectAll
+-- SP_MOM_Staff_SelectAll Dr
 alter PROC SP_MOM_Staff_SelectAll
+    @SearchText VARCHAR(255) = NULL
 AS
 BEGIN
     SELECT
@@ -14,18 +15,21 @@ BEGIN
     FROM MOM_Staff ms
     inner join MOM_Department d
     on ms.DepartmentID = d.DepartmentID
+        WHERE (@SearchText IS NULL 
+           OR d.DepartmentName LIKE '%' + @SearchText + '%') or 
+           (@SearchText IS NULL 
+           OR ms.StaffName LIKE '%' + @SearchText + '%')
 END
 
+create proc 
 
--- SP_MOM_Staff_Insert
-CREATE PROC SP_MOM_Staff_Insert
+-- SP_MOM_Staff_Insert 3, "Het" , 1234567 , "het@123" , "het" , "2025/12/12" , "2025/12/12"
+ALTER PROC SP_MOM_Staff_Insert
     @DepartmentID INT,
     @StaffName NVARCHAR(50),
     @MobileNo NVARCHAR(20),
     @EmailAddress NVARCHAR(50),
-    @Remarks NVARCHAR(250),
-    @Created DATETIME,
-    @Modified DATETIME
+    @Remarks NVARCHAR(250)
 AS
 BEGIN
     INSERT INTO MOM_Staff
@@ -45,8 +49,8 @@ BEGIN
         @MobileNo,
         @EmailAddress,
         @Remarks,
-        @Created,
-        @Modified
+       GETDATE(),
+        GETDATE()
     )
 END
 
@@ -74,6 +78,7 @@ BEGIN
         Modified = @Modified
     WHERE StaffID = @StaffID
 END
+
 
 
 -- SP_MOM_Staff_Delete

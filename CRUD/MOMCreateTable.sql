@@ -55,7 +55,7 @@ VALUES
 ('Placement Cell', '2024-06-06 15:00:00', '2024-06-06 15:30:00'),
 ('Online (Google Meet)', '2024-06-07 16:00:00', '2024-06-07 16:30:00');
 
-select * from MOM_MeetingVenue  
+select * from MOM_Meetings 
 
 CREATE TABLE MOM_Meetings (
     MeetingID INT PRIMARY KEY,
@@ -68,7 +68,7 @@ CREATE TABLE MOM_Meetings (
     Created DATETIME DEFAULT GETDATE(),
     Modified DATETIME NOT NULL,
     IsCancelled BIT NULL,
-    CancellationDateTime DATETIME NULL,
+    CancellationDateTime DATETIME NOT NULL,
     CancellationReason NVARCHAR(250) NULL,
 
     CONSTRAINT FK_Meetings_Venue

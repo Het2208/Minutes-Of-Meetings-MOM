@@ -1,5 +1,6 @@
--- SP_MOM_Meetings_SelectAll
+-- SP_MOM_Meetings_SelectAll info
 alter PROC SP_MOM_Meetings_SelectAll
+    @SearchText VARCHAR(255) = NULL
 AS
 BEGIN
     SELECT
@@ -22,19 +23,23 @@ BEGIN
     on mm.DepartmentID = d.DepartmentID
     inner join MOM_MeetingType mt
     on mm.MeetingTypeID = mt.MeetingTypeID
+    WHERE (@SearchText IS NULL 
+           OR d.DepartmentName LIKE '%' + @SearchText + '%') or 
+           (@SearchText IS NULL 
+           OR mv.MeetingVenueName LIKE '%' + @SearchText + '%') or 
+           (@SearchText IS NULL 
+           OR mt.MeetingTypeName LIKE '%' + @SearchText + '%') 
 END
 
 
 -- SP_MOM_Meetings_Insert
-CREATE PROC SP_MOM_Meetings_Insert
+alter PROC SP_MOM_Meetings_Insert
     @MeetingDate DATETIME,
     @MeetingVenueID INT,
     @MeetingTypeID INT,
     @DepartmentID INT,
     @MeetingDescription NVARCHAR(250),
     @DocumentPath NVARCHAR(250),
-    @Created DATETIME,
-    @Modified DATETIME,
     @IsCancelled BIT,
     @CancellationDateTime DATETIME,
     @CancellationReason NVARCHAR(250)
@@ -62,8 +67,8 @@ BEGIN
         @DepartmentID,
         @MeetingDescription,
         @DocumentPath,
-        @Created,
-        @Modified,
+        GETDATE(),
+        GETDATE(),
         @IsCancelled,
         @CancellationDateTime,
         @CancellationReason
@@ -72,7 +77,7 @@ END
 
 
 -- SP_MOM_Meetings_Update
-CREATE PROC SP_MOM_Meetings_Update
+alter PROC SP_MOM_Meetings_Update
     @MeetingID INT,
     @MeetingDate DATETIME,
     @MeetingVenueID INT,
@@ -80,7 +85,6 @@ CREATE PROC SP_MOM_Meetings_Update
     @DepartmentID INT,
     @MeetingDescription NVARCHAR(250),
     @DocumentPath NVARCHAR(250),
-    @Created DATETIME,
     @Modified DATETIME,
     @IsCancelled BIT,
     @CancellationDateTime DATETIME,
@@ -95,8 +99,7 @@ BEGIN
         DepartmentID = @DepartmentID,
         MeetingDescription = @MeetingDescription,
         DocumentPath = @DocumentPath,
-        Created = @Created,
-        Modified = @Modified,
+        Modified = GETDATE(),
         IsCancelled = @IsCancelled,
         CancellationDateTime = @CancellationDateTime,
         CancellationReason = @CancellationReason

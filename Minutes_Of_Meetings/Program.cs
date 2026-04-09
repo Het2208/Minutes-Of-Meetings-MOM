@@ -1,39 +1,41 @@
-namespace Minutes_Of_Meetings
+public class Program
 {
-    public class Program
+    public static void Main(string[] args)
     {
-        public static void Main(string[] args)
+        var builder = WebApplication.CreateBuilder(args);
+
+        builder.Services.AddControllersWithViews(options =>
         {
-            var builder = WebApplication.CreateBuilder(args);
+            options.Filters.Add<CheckAccess>();
+        });
 
-            // Add services to the container.
-            builder.Services.AddControllersWithViews();
+        builder.Services.AddSession(options =>
+        {
+            options.IdleTimeout = TimeSpan.FromMinutes(20);
+            options.Cookie.HttpOnly = true;
+            options.Cookie.IsEssential = true;
+        });
 
-            //builder.Services.AddScoped<Minutes_Of_Meetings.Data.DBHelper>();
+       
+        builder.Services.AddScoped<CheckAccess>();
 
+        var app = builder.Build();
 
-            var app = builder.Build();
-
-            // Configure the HTTP request pipeline.
-            if (!app.Environment.IsDevelopment())
-            {
-                app.UseExceptionHandler("/Home/Error");
-                // The default HSTS value is 30 days. You may want to change this for production scenarios, see https://aka.ms/aspnetcore-hsts.
-                app.UseHsts();
-            }
-
-            app.UseHttpsRedirection();
-            app.UseRouting();
-
-            app.UseAuthorization();
-
-            app.MapStaticAssets();
-            app.MapControllerRoute(
-                name: "default",
-                pattern: "{controller=Department}/{action=DepartmentList}/{id?}")
-                .WithStaticAssets();
-
-            app.Run();
+        
+        if (!app.Environment.IsDevelopment())
+        {
+            app.UseExceptionHandler("/Home/Error");
         }
+
+        app.UseStaticFiles();
+        app.UseSession(); 
+        app.UseRouting();
+        app.UseAuthorization();
+
+        app.MapControllerRoute(
+            name: "default",
+            pattern: "{controller=Login}/{action=Login}/{id?}");
+
+        app.Run();
     }
 }

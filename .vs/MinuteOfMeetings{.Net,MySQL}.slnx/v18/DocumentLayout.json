@@ -1,0 +1,123 @@
+{
+  "Version": 1,
+  "WorkspaceRootPath": "E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\",
+  "Documents": [
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\Minutes_Of_Meetings\\Views\\MeetingType\\MeetingTypeAddEdit.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Minutes_Of_Meetings\\Views\\MeetingType\\MeetingTypeAddEdit.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\Minutes_Of_Meetings\\Views\\Department\\DepartmentAddEdit.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Minutes_Of_Meetings\\Views\\Department\\DepartmentAddEdit.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\Minutes_Of_Meetings\\Controllers\\DepartmentController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Minutes_Of_Meetings\\Controllers\\DepartmentController.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\Minutes_Of_Meetings\\Views\\Department\\DepartmentList.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Minutes_Of_Meetings\\Views\\Department\\DepartmentList.cshtml||{40D31677-CBC0-4297-A9EF-89D907823A98}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\Minutes_Of_Meetings\\TagHelpers\\Class.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Minutes_Of_Meetings\\TagHelpers\\Class.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    },
+    {
+      "AbsoluteMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\Minutes_Of_Meetings\\Models\\Department.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}",
+      "RelativeMoniker": "D:0:0:{A2FE74E1-B743-11D0-AE1A-00A0C90FFFC3}|\u003CMiscFiles\u003E|solutionrelative:Minutes_Of_Meetings\\Models\\Department.cs||{A6C744A8-0E4A-4FC6-886A-064283054674}"
+    }
+  ],
+  "DocumentGroupContainers": [
+    {
+      "Orientation": 0,
+      "VerticalTabListWidth": 256,
+      "DocumentGroups": [
+        {
+          "DockedWidth": 200,
+          "SelectedChildIndex": 1,
+          "Children": [
+            {
+              "$type": "Document",
+              "DocumentIndex": 5,
+              "Title": "Department.cs",
+              "DocumentMoniker": "E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\Minutes_Of_Meetings\\Models\\Department.cs",
+              "RelativeDocumentMoniker": "Minutes_Of_Meetings\\Models\\Department.cs",
+              "ToolTip": "E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\Minutes_Of_Meetings\\Models\\Department.cs",
+              "RelativeToolTip": "Minutes_Of_Meetings\\Models\\Department.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABAAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-23T17:06:39.689Z",
+              "IsPinned": true,
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 0,
+              "Title": "MeetingTypeAddEdit.cshtml",
+              "DocumentMoniker": "E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\Minutes_Of_Meetings\\Views\\MeetingType\\MeetingTypeAddEdit.cshtml",
+              "RelativeDocumentMoniker": "Minutes_Of_Meetings\\Views\\MeetingType\\MeetingTypeAddEdit.cshtml",
+              "ToolTip": "E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\Minutes_Of_Meetings\\Views\\MeetingType\\MeetingTypeAddEdit.cshtml",
+              "RelativeToolTip": "Minutes_Of_Meetings\\Views\\MeetingType\\MeetingTypeAddEdit.cshtml",
+              "ViewState": "AgIAABEAAAAAAAAAAAAIwDEAAAABAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-03-23T17:34:38.814Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 1,
+              "Title": "DepartmentAddEdit.cshtml",
+              "DocumentMoniker": "E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\Minutes_Of_Meetings\\Views\\Department\\DepartmentAddEdit.cshtml",
+              "RelativeDocumentMoniker": "Minutes_Of_Meetings\\Views\\Department\\DepartmentAddEdit.cshtml",
+              "ToolTip": "E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\Minutes_Of_Meetings\\Views\\Department\\DepartmentAddEdit.cshtml",
+              "RelativeToolTip": "Minutes_Of_Meetings\\Views\\Department\\DepartmentAddEdit.cshtml",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABwAAAArAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-03-23T17:33:27.325Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 4,
+              "Title": "Class.cs",
+              "DocumentMoniker": "E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\Minutes_Of_Meetings\\TagHelpers\\Class.cs",
+              "RelativeDocumentMoniker": "Minutes_Of_Meetings\\TagHelpers\\Class.cs",
+              "ToolTip": "E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\Minutes_Of_Meetings\\TagHelpers\\Class.cs",
+              "RelativeToolTip": "Minutes_Of_Meetings\\TagHelpers\\Class.cs",
+              "ViewState": "AgIAAAAAAAAAAAAAAAAAABEAAAAAAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-23T17:24:55.768Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 3,
+              "Title": "DepartmentList.cshtml",
+              "DocumentMoniker": "E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\Minutes_Of_Meetings\\Views\\Department\\DepartmentList.cshtml",
+              "RelativeDocumentMoniker": "Minutes_Of_Meetings\\Views\\Department\\DepartmentList.cshtml",
+              "ToolTip": "E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\Minutes_Of_Meetings\\Views\\Department\\DepartmentList.cshtml",
+              "RelativeToolTip": "Minutes_Of_Meetings\\Views\\Department\\DepartmentList.cshtml",
+              "ViewState": "AgIAAFMAAAAAAAAAAAAmwGsAAAAzAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000759|",
+              "WhenOpened": "2026-03-23T17:07:09.754Z",
+              "EditorCaption": ""
+            },
+            {
+              "$type": "Document",
+              "DocumentIndex": 2,
+              "Title": "DepartmentController.cs",
+              "DocumentMoniker": "E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\Minutes_Of_Meetings\\Controllers\\DepartmentController.cs",
+              "RelativeDocumentMoniker": "Minutes_Of_Meetings\\Controllers\\DepartmentController.cs",
+              "ToolTip": "E:\\Project\\MinuteOfMeetings{.Net,MySQL}\\Minutes_Of_Meetings\\Controllers\\DepartmentController.cs",
+              "RelativeToolTip": "Minutes_Of_Meetings\\Controllers\\DepartmentController.cs",
+              "ViewState": "AgIAAFcAAAAAAAAAAAAIwIcAAAAJAAAAAAAAAA==",
+              "Icon": "ae27a6b0-e345-4288-96df-5eaf394ee369.000738|",
+              "WhenOpened": "2026-03-23T17:05:08.873Z",
+              "EditorCaption": ""
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

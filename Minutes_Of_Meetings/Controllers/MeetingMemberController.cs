@@ -1,4 +1,4 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 using Minutes_Of_Meetings.Models;
@@ -167,23 +167,37 @@ namespace Minutes_Of_Meetings.Controllers
         [HttpPost]
         public IActionResult DeleteMember(int MeetingMemberID)
         {
-            string cs = configuration.GetConnectionString("cs");
+            try
+            {
+                string cs = configuration.GetConnectionString("cs");
 
-            SqlConnection sqlConnection = new SqlConnection(cs);
-            sqlConnection.Open();
+                SqlConnection sqlConnection = new SqlConnection(cs);
+                sqlConnection.Open();
 
-            SqlCommand sqlCommand = sqlConnection.CreateCommand();
-            sqlCommand.CommandType = CommandType.StoredProcedure;
-            sqlCommand.CommandText = "SP_MOM_MeetingMember_Delete";
-            sqlCommand.Parameters.Add("@MeetingMemberID", SqlDbType.Int).Value = MeetingMemberID;
+                SqlCommand sqlCommand = sqlConnection.CreateCommand();
+                sqlCommand.CommandType = CommandType.StoredProcedure;
+                sqlCommand.CommandText = "SP_MOM_MeetingMember_Delete";
+                sqlCommand.Parameters.Add("@MeetingMemberID", SqlDbType.Int).Value = MeetingMemberID;
 
-            sqlCommand.ExecuteNonQuery();
-            sqlConnection.Close();
+                sqlCommand.ExecuteNonQuery();
+                sqlConnection.Close();
+
+                TempData["DeleteSuccess"] = true;
+            }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                TempData["ErrorMessage"] = "Cannot delete this record. It is used in another table.";
+            }
+            catch (Exception)
+            {
+                TempData["ErrorMessage"] = "An error occurred while deleting the record.";
+            }
 
             return RedirectToAction("MeetingMemberList");
         }
         #endregion
 
+        #region MeetingDropDown
         #region MeetingDropDown
         public List<SelectListItem> MeetingDropDown()
         {
@@ -195,7 +209,7 @@ namespace Minutes_Of_Meetings.Controllers
 
             SqlCommand cmd = sqlConnection.CreateCommand();
             cmd.CommandType = CommandType.StoredProcedure;
-            cmd.CommandText = "SP_MOM_Meeting_DropDown";
+            cmd.CommandText = "PR_Meeting_Dropdown";
 
             sqlConnection.Open();
 
@@ -204,8 +218,9 @@ namespace Minutes_Of_Meetings.Controllers
             while (reader.Read())
             {
                 list.Add(new SelectListItem(
-                    reader["MeetingTypeName"].ToString(),
-                    reader["MeetingID"].ToString()));
+                    reader["DisplayText"].ToString(),   
+                    reader["MeetingID"].ToString()      
+                ));
             }
 
             reader.Close();
@@ -213,6 +228,7 @@ namespace Minutes_Of_Meetings.Controllers
 
             return list;
         }
+        #endregion
         #endregion
 
         #region StaffDropDown

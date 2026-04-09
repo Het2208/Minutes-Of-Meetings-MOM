@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+using ClosedXML.Excel;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.Data.SqlClient;
 using Minutes_Of_Meetings.Models;
@@ -9,6 +10,7 @@ namespace Minutes_Of_Meetings.Controllers
     public class MeetingController : Controller
     {
         private readonly IConfiguration _configuration;
+        private object configuration;
 
         public MeetingController(IConfiguration configuration)
         {
@@ -93,7 +95,7 @@ namespace Minutes_Of_Meetings.Controllers
             ViewBag.TypeList = TypeDropDown();
             ViewBag.DepartmentList = DepartmentDropDown();
 
-            if (id.HasValue && id > 0)
+            if (id > 0)
             {
                 using SqlConnection con = new SqlConnection(_configuration.GetConnectionString("cs"));
 
@@ -128,17 +130,8 @@ namespace Minutes_Of_Meetings.Controllers
 
         #region MeetingSave
         [HttpPost]
-        public IActionResult MeetingSave(Meetings model, IFormFile DocumentFile)
+        public IActionResult MeetingSave(Meetings model)
         {
-            if (model.MeetingVenueID == 0)
-                ModelState.AddModelError("MeetingVenueID", "Please select a Venue.");
-
-            if (model.MeetingTypeID == 0)
-                ModelState.AddModelError("MeetingTypeID", "Please select a Meeting Type.");
-
-            if (model.DepartmentID == 0)
-                ModelState.AddModelError("DepartmentID", "Please select a Department.");
-
             ModelState.Remove("MeetingVenueName");
             ModelState.Remove("MeetingTypeName");
             ModelState.Remove("DepartmentName");
@@ -150,6 +143,7 @@ namespace Minutes_Of_Meetings.Controllers
             ModelState.Remove("MeetingDescription");
             ModelState.Remove("DocumentPath");
             ModelState.Remove("DocumentFile");
+            ModelState.Remove("File");
 
             if (!ModelState.IsValid)
             {
@@ -160,24 +154,24 @@ namespace Minutes_Of_Meetings.Controllers
                 return View("MeetingAddEdit", model);
             }
 
-            string filePath = model.DocumentPath;
-
-            if (DocumentFile != null)
+            if (model.File != null)
             {
-                string folder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/Documents");
-
-                if (!Directory.Exists(folder))
-                    Directory.CreateDirectory(folder);
-
-                string fileName = Guid.NewGuid() + Path.GetExtension(DocumentFile.FileName);
-                string path = Path.Combine(folder, fileName);
-
-                using (FileStream stream = new FileStream(path, FileMode.Create))
+                string fileName = Path.GetFileName(model.File.FileName);
+                string uploadsFolder = Path.Combine(Directory.GetCurrentDirectory(), "wwwroot/uploads");
+                
+                if (!Directory.Exists(uploadsFolder))
                 {
-                    DocumentFile.CopyTo(stream);
+                    Directory.CreateDirectory(uploadsFolder);
                 }
 
-                filePath = "/Documents/" + fileName;
+                string filePath = Path.Combine(uploadsFolder, fileName);
+
+                using (var stream = new FileStream(filePath, FileMode.Create))
+                {
+                    model.File.CopyTo(stream);
+                }
+
+                model.DocumentPath = fileName;
             }
 
             using SqlConnection con = new SqlConnection(_configuration.GetConnectionString("cs"));
@@ -195,12 +189,12 @@ namespace Minutes_Of_Meetings.Controllers
                 cmd.CommandText = "SP_MOM_Meetings_Update";
                 cmd.Parameters.Add("@MeetingID", SqlDbType.Int).Value = model.MeetingID;
             }
-
+            cmd.Parameters.Add("@MeetingDate", SqlDbType.DateTime).Value = model.MeetingDate;
             cmd.Parameters.Add("@MeetingVenueID", SqlDbType.Int).Value = model.MeetingVenueID;
             cmd.Parameters.Add("@MeetingTypeID", SqlDbType.Int).Value = model.MeetingTypeID;
             cmd.Parameters.Add("@DepartmentID", SqlDbType.Int).Value = model.DepartmentID;
             cmd.Parameters.Add("@MeetingDescription", SqlDbType.NVarChar).Value = string.IsNullOrEmpty(model.MeetingDescription) ? DBNull.Value : model.MeetingDescription;
-            cmd.Parameters.Add("@DocumentPath", SqlDbType.NVarChar).Value = string.IsNullOrEmpty(filePath) ? DBNull.Value : filePath;
+            cmd.Parameters.Add("@DocumentPath", SqlDbType.NVarChar).Value = string.IsNullOrEmpty(model.DocumentPath) ? DBNull.Value : model.DocumentPath;
             cmd.Parameters.Add("@IsCancelled", SqlDbType.Bit).Value = model.isCancelled;
             cmd.Parameters.Add("@CancellationReason", SqlDbType.NVarChar).Value = string.IsNullOrEmpty(model.CancellationReason) ? DBNull.Value : model.CancellationReason;
 
@@ -214,14 +208,36 @@ namespace Minutes_Of_Meetings.Controllers
         [HttpPost]
         public IActionResult DeleteMeeting(int MeetingID)
         {
-            using SqlConnection con = new SqlConnection(_configuration.GetConnectionString("cs"));
+            try
+            {
+                using SqlConnection con = new SqlConnection(_configuration.GetConnectionString("cs"));
+                con.Open();
 
-            using SqlCommand cmd = new SqlCommand("SP_MOM_Meetings_Delete", con);
-            cmd.CommandType = CommandType.StoredProcedure;
-            cmd.Parameters.AddWithValue("@MeetingID", MeetingID);
+                using SqlCommand checkCmd = new SqlCommand("SELECT COUNT(1) FROM MOM_MeetingMember WHERE MeetingID = @ID", con);
+                checkCmd.Parameters.AddWithValue("@ID", MeetingID);
+                if (Convert.ToInt32(checkCmd.ExecuteScalar()) > 0)
+                {
+                    TempData["ErrorMessage"] = "Cannot delete this record. It is used in another table.";
+                    con.Close();
+                    return RedirectToAction("MeetingList");
+                }
 
-            con.Open();
-            cmd.ExecuteNonQuery();
+                using SqlCommand cmd = new SqlCommand("SP_MOM_Meetings_Delete", con);
+                cmd.CommandType = CommandType.StoredProcedure;
+                cmd.Parameters.AddWithValue("@MeetingID", MeetingID);
+
+                cmd.ExecuteNonQuery();
+
+                TempData["DeleteSuccess"] = true;
+            }
+            catch (SqlException ex) when (ex.Number == 547)
+            {
+                TempData["ErrorMessage"] = "Cannot delete this record. It is used in another table.";
+            }
+            catch (Exception)
+            {
+                TempData["ErrorMessage"] = "An error occurred while deleting the record.";
+            }
 
             return RedirectToAction("MeetingList");
         }
@@ -298,5 +314,61 @@ namespace Minutes_Of_Meetings.Controllers
             return list;
         }
         #endregion
+    public IActionResult ExportExcel()
+        {
+            try
+            {
+                DataTable dt = new DataTable();
+                string cs = _configuration.GetConnectionString("cs");
+                using (SqlConnection con = new SqlConnection(cs))
+                {
+                    con.Open();
+                    using (SqlCommand cmd = con.CreateCommand())
+                    {
+                        cmd.CommandType = CommandType.StoredProcedure;
+                        cmd.CommandText = "SP_MOM_Meetings_SelectAll";
+                        using (SqlDataReader reader = cmd.ExecuteReader())
+                        {
+                            dt.Load(reader);
+                        }
+                    }
+                }
+
+                using (var Workbook = new XLWorkbook())
+                {
+                    var worksheet = Workbook.Worksheets.Add("Meeting");
+                    for (int i = 0; i < dt.Columns.Count; i++)
+                    {
+                        worksheet.Cell(1, i + 1).Value = dt.Columns[i].ColumnName;
+                        worksheet.Cell(1, i + 1).Style.Font.Bold = true;
+                    }
+                    for (int row = 0; row < dt.Rows.Count; row++)
+                    {
+                        for (int col = 0; col < dt.Columns.Count; col++)
+                        {
+                            worksheet.Cell(row + 2, col + 1).Value = dt.Rows[row][col]?.ToString();
+                        }
+                    }
+                    worksheet.Columns().AdjustToContents();
+
+                    using (var stream = new MemoryStream())
+                    {
+                        Workbook.SaveAs(stream);
+                        var content = stream.ToArray();
+                        return File(
+                            content,
+                            "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+                            "Meeting.xlsx"
+                        );
+                    }
+                }
+            }
+
+            catch (Exception ex)
+            {
+                TempData["ErrorMessage"] = "An error occurred while exporting to Excel: " + ex.Message;
+                return RedirectToAction("StaffMemberList");
+            }
+        }
     }
-}
+    }
